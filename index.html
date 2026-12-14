@@ -507,7 +507,7 @@ $("#req-form").addEventListener("submit", (e) => {
 $("#rm-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const email = clean($("#rm-email").value).toLowerCase();
-  if (!EDU.test(email)) return say($("#rm-msg"), "Use your university address, such as 242022312@eastdelta.edu.bd.", true);
+  if (!EDU.test(email)) return say($("#rm-msg"), "Use your university address, such as something@eastdelta.edu.bd", true);
   sendCode(email, $("#rm-otp"), $("#rm-msg"), removeDonor);
 });
 
