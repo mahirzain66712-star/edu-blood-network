@@ -213,6 +213,24 @@ td:first-child{font-weight:800;font-stretch:75%;font-size:1.25rem}
           <button class="btn" type="submit">Confirm and register</button>
         </div>
       </form>
+      <h3>Update my availability</h3>
+<p class="lede">Already registered? Quickly mark yourself as available or not available, without filling the whole form again.</p>
+<form class="inline" id="avail-form">
+  <input id="avail-email" type="email" required placeholder="name@eastdelta.edu.bd" aria-label="University email">
+  <button class="btn ghost" type="submit">Send code</button>
+</form>
+<form class="otp" id="avail-otp" hidden>
+  <label for="avail-code">6-digit code from your email</label>
+  <div class="inline">
+    <input id="avail-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+    <select id="avail-value" aria-label="Availability">
+      <option value="true">I can donate now</option>
+      <option value="false">Not available now</option>
+    </select>
+    <button class="btn" type="submit">Confirm and update</button>
+  </div>
+</form>
+<p class="msg" id="avail-msg" role="status"></p>
       <h3>Remove my registration</h3>
       <form class="inline" id="rm-form">
         <input id="rm-email" type="email" required placeholder="name@eastdelta.edu.bd" aria-label="University email">
@@ -472,7 +490,13 @@ async function postRequest(p) {
     say(msg, "Could not reach the server. Check your connection and try again.", true);
   }
 }
-
+async function updateAvailability(uid) {
+  const value = $("#avail-value").value === "true";
+  const { error } = await sb.from("donors").update({ available: value, updated_at: new Date().toISOString() }).eq("id", uid);
+  if (error) throw error;
+  say($("#avail-msg"), value ? "Updated. You are now marked as available." : "Updated. You are now marked as not available.", false);
+  load();
+}
 async function removeDonor(uid) {
   const { error: e1 } = await sb.from("donors").delete().eq("id", uid);
   if (e1) throw e1;
@@ -503,7 +527,13 @@ $("#req-form").addEventListener("submit", (e) => {
   if (!validPhone(p.contact_phone)) return say(msg, "Enter a valid contact mobile number, such as 01XXXXXXXXX.", true);
   postRequest(p);
 });
-
+$("#avail-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = clean($("#avail-email").value).toLowerCase();
+  if (!EDU.test(email)) return say($("#avail-msg"), "Use your university address, such as 111111111@eastdelta.edu.bd.", true);
+  sendCode(email, $("#avail-otp"), $("#avail-msg"), updateAvailability);
+});
+$("#avail-otp").addEventListener("submit", confirmCode);
 $("#rm-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const email = clean($("#rm-email").value).toLowerCase();
