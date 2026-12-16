@@ -420,7 +420,7 @@ function renderDonors() {
     .filter((d) => (!g || d.blood_group === g) && (!only || d.available) && (!q || `${d.public_name || ""} ${d.dept}`.toLowerCase().includes(q)))
     .sort((a, b) => Number(b.available) - Number(a.available) || String(a.public_name || "~").localeCompare(String(b.public_name || "~")));
   $("#donor-count").textContent = `${list.length} donor${list.length === 1 ? "" : "s"} found`;
-  $("#donor-list").innerHTML = list.map((d) => `<li class="row"><span class="badge">${label(esc(d.blood_group))}</span><div class="who"><strong>${d.public_name ? esc(d.public_name) : "Name hidden"}</strong><span>${esc(d.dept)}</span><span class="${d.available ? "on" : ""}">${d.available ? "Available now" : "Not available now"}</span>${d.last_donated ? `<span>Last donated ${fmt(d.last_donated)}</span>` : ""}</div><a class="call" href="${tel(d.phone)}">Call ${esc(d.phone)}</a></li>`).join("");
+  $("#donor-list").innerHTML = list.map((d) => `<li class="row"><span class="badge">${label(esc(d.blood_group))}</span><div class="who"><strong>${d.public_name ? esc(d.public_name) : "Name hidden"}</strong><span>${esc(d.dept)}${d.gender ? ` \u00b7 ${esc(d.gender)}` : ""}</span><span class="${d.available ? "on" : ""}">${d.available ? "Available now" : "Not available now"}</span>${d.last_donated ? `<span>Last donated ${fmt(d.last_donated)}</span>` : ""}</div><a class="call" href="${tel(d.phone)}">Call ${esc(d.phone)}</a></li>`).join("");
   setEmpty($("#donor-empty"), !donors.length ? "No donors have registered yet. Be the first to join below." : !list.length ? "No donors match these filters. Try another blood group or clear the search." : "");
 }
 
@@ -433,7 +433,7 @@ function renderRequests() {
 
 async function load() {
   const [d, r] = await Promise.all([
-    sb.from("donors").select("id, public_name, dept, blood_group, phone, available, last_donated"),
+   sb.from("donors").select("id, public_name, dept, gender, blood_group, phone, available, last_donated"),
     sb.from("blood_requests").select("id, patient, blood_group, units, hospital, needed_by, contact_name, contact_phone, notes")
   ]);
   setEmpty($("#notice"), d.error || r.error ? "Could not load the lists. Reload the page to try again." : "");
